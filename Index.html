@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Fee Manager Pro</title>
+  <style>
+    :root {
+      --bg: #0d1117; --bg2: #161b22; --bg3: #21262d;
+      --border: #30363d; --border-h: #484f58;
+      --text: #c9d1d9; --text2: #8b949e; --text3: #6e7681;
+      --blue: #1f6feb; --blue-h: #388bfd; --blue-t: #58a6ff;
+      --green: #238636; --green-h: #2ea043; --green-t: #3fb950;
+      --red: #da3633; --red-t: #f85149; --orange: #d29922;
+      --purple: #8957e5; --purple-t: #a371f7;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    input, select, button { font-family: inherit; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* LOGIN */
+    #loginPage { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: linear-gradient(135deg, #0d1117, #161b22); }
+    .login-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 36px; width: 360px; max-width: 100%; }
+    .login-box h1 { color: var(--blue-t); text-align: center; font-size: 24px; font-weight: 700; }
+    .login-box .sub { color: var(--text2); text-align: center; font-size: 13px; margin: 4px 0 24px; }
+    .login-box input { width: 100%; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 15px; outline: none; transition: border-color .15s; }
+    .login-box input:focus { border-color: var(--blue); }
+    .login-box button { width: 100%; padding: 12px; margin-top: 14px; background: var(--blue); border: none; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
+    .login-box button:hover { background: var(--blue-h); }
+    .login-box button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-err { color: var(--red-t); text-align: center; margin-top: 12px; font-size: 13px; display: none; padding: 8px; background: rgba(218,54,51,0.1); border-radius: 6px; }
+
+    /* APP */
+    #app { display: none; }
+    .nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 20px; display: flex; justify-content: space-between; align-items: center; height: 56px; position: sticky; top: 0; z-index: 100; gap: 8px; }
+    .nav .brand { display: flex; align-items: center; gap: 8px; }
+    .nav .brand .icon { width: 28px; height: 28px; background: var(--blue); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; }
+    .nav .brand h2 { color: var(--blue-t); font-size: 17px; }
+    .nav .acts { display: flex; gap: 4px; flex-wrap: wrap; }
+    .nav .acts button { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: .15s; }
+    .nav .acts button:hover { background: var(--bg3); border-color: var(--border-h); }
+    .nav .acts button.act { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .nav .lout { background: transparent; border: 1px solid var(--red); color: var(--red-t); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    .nav .lout:hover { background: var(--red); color: #fff; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 16px 20px; }
+    .page { display: none; animation: fadeIn .2s; }
+    .page.act { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .hdr h3 { color: var(--blue-t); font-size: 18px; }
+    .btn { padding: 7px 14px; border-radius: 6px; border: none; font-size: 13px; cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 5px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-p { background: var(--blue); color: #fff; }
+    .btn-p:hover { background: var(--blue-h); }
+    .btn-g { background: var(--green); color: #fff; }
+    .btn-g:hover { background: var(--green-h); }
+    .btn-r { background: var(--red); color: #fff; }
+    .btn-r:hover { background: #b62324; }
+    .btn-v { background: var(--purple); color: #fff; }
+    .btn-v:hover { background: #7c4fe0; }
+    .btn-o { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-o:hover { background: var(--bg3); }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+    /* STATS */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .stat { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; transition: .15s; }
+    .stat:hover { border-color: var(--blue); }
+    .stat .l { color: var(--text2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat .v { font-size: 24px; font-weight: 700; margin-top: 2px; }
+    .stat .v.g { color: var(--green-t); }
+    .stat .sub { color: var(--text3); font-size: 11px; margin-top: 2px; }
+
+    /* SEARCH */
+    .sbar { display: flex; gap: 8px; margin-bottom: 14px; max-width: 500px; }
+    .sbar input { flex: 1; padding: 9px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; outline: none; }
+    .sbar input:focus { border-color: var(--blue); }
+    .sbar input::placeholder { color: var(--text3); }
+
+    /* FOLDERS */
+    .fg { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media(max-width: 700px) { .fg { grid-template-columns: 1fr; } }
+    .fc { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .fc .fh { background: var(--bg3); padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: .15s; }
+    .fc .fh:hover { background: #2d333b; }
+    .fc .fh h4 { color: var(--blue-t); font-size: 15px; }
+    .fc .fh .badge { background: var(--bg); color: var(--text2); padding: 1px 10px; border-radius: 12px; font-size: 12px; border: 1px solid var(--border); }
+    .fc .fb { padding: 6px; max-height: 360px; overflow-y: auto; }
+    .fc .empty { padding: 24px; text-align: center; color: var(--text3); font-size: 13px; }
+
+    /* STUDENT ITEM */
+    .si { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; transition: .1s; gap: 6px; }
+    .si:hover { background: var(--bg3); }
+    .si .info { flex: 1; min-width: 0; }
+    .si .info .n { color: var(--text); font-weight: 500; font-size: 14px; }
+    .si .info .d { color: var(--text3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .si .acts { display: flex; gap: 3px; flex-shrink: 0; flex-wrap: wrap; }
+
+    /* PENDING */
+    .ps { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+    .ps h4 { color: var(--orange); font-size: 14px; margin-bottom: 10px; }
+    .ps .pi { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--bg3); gap: 8px; }
+    .ps .pi:last-child { border: none; }
+    .ps .pi .pn { color: var(--text); font-size: 14px; font-weight: 500; }
+    .ps .pi .pm { color: var(--text3); font-size: 11px; margin-top: 2px; }
+    .ps .more { color: var(--text3); font-size: 12px; padding: 8px 0; text-align: center; }
+
+    /* MODAL BASE */
+    .mo { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
+    .mo.s { display: flex; }
+    .modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 28px; width: 480px; max-width: 100%; max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal .mc { position: absolute; top: 12px; right: 16px; background: none; border: none; color: var(--text3); font-size: 22px; cursor: pointer; padding: 4px 8px; }
+    .modal .mc:hover { color: var(--red-t); }
+    .modal h3 { color: var(--blue-t); font-size: 18px; margin-bottom: 16px; }
+    .modal .mf { margin-bottom: 14px; }
+    .modal .mf label { display: block; color: var(--text2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
+    .modal .mf .mv { color: var(--text); font-size: 15px; font-weight: 500; }
+    .modal .mf input, .modal .mf select { width: 100%; padding: 9px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 14px; outline: none; }
+    .modal .mf input:focus, .modal .mf select:focus { border-color: var(--blue); }
+    .month-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+    .month-cb { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: .15s; }
+    .month-cb:hover { border-color: var(--blue); }
+    .month-cb input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
+    .month-cb .ml { color: var(--text); font-size: 14px; }
+    .month-cb .ml .cur-tag { color: var(--green-t); font-size: 11px; margin-left: 6px; }
+    .month-cb .ml .past-tag { color: var(--orange); font-size: 11px; margin-left: 6px; }
+    .mg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mo2 { padding: 12px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; text-align: center; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text2); transition: .15s; user-select: none; }
+    .mo2:hover { border-color: var(--blue); color: var(--blue-t); }
+    .mo2.sel { border-color: var(--blue); color: var(--blue-t); background: rgba(31,111,235,0.08); }
+    .modal .ms { width: 100%; padding: 11px; margin-top: 8px; background: var(--green); border: none; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .modal .ms:hover { background: var(--green-h); }
+    .modal .ms:disabled { opacity: 0.5; cursor: not-allowed; }
+    .mmsg { text-align: center; margin-top: 10px; font-size: 13px; padding: 8px; border-radius: 6px; display: none; }
+    .mmsg.ok { display: block; background: rgba(35,134,54,0.1); color: var(--green-t); }
+    .mmsg.err { display: block; background: rgba(218,54,51,0.1); color: var(--red-t); }
+    .mmsg.load { display: block; background: rgba(31,111,235,0.1); color: var(--blue-t); }
+
+    /* VIEW MODAL */
+    .view-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .view-table th { background: var(--bg3); color: var(--text2); padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    .view-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+    .view-table tr:hover td { background: var(--bg3); }
+    .view-empty { text-align: center; padding: 24px; color: var(--text3); font-size: 13px; }
+
+    /* FORM */
+    .fc2 { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 24px; max-width: 480px; margin: 0 auto; }
+    .fc2 .fg { margin-bottom: 14px; }
+    .fc2 label { display: block; color: var(--text2); font-size: 13px; margin-bottom: 4px; }
+    .fc2 input, .fc2 select { width: 100%; padding: 9px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 14px; outline: none; }
+    .fc2 input:focus, .fc2 select:focus { border-color: var(--blue); }
+    .fmsg { text-align: center; margin-top: 12px; font-size: 13px; padding: 8px; border-radius: 6px; display: none; }
+    .fmsg.ok { display: block; background: rgba(35,134,54,0.1); color: var(--green-t); }
+    .fmsg.err { display: block; background: rgba(218,54,51,0.1); color: var(--red-t); }
+    .fmsg.load { display: block; background: rgba(31,111,235,0.1); color: var(--blue-t); }
+
+    /* TABLE */
+    .tw { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg2); }
+    table.dt { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dt th { background: var(--bg3); color: var(--text2); padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    table.dt td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+    table.dt tr:hover td { background: var(--bg3); }
+    .tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; }
+    .tag-c { background: rgba(210,153,34,0.15); color: var(--orange); }
+    .tag-u { background: rgba(31,111,235,0.15); color: var(--blue-t); }
+
+    /* TOAST */
+    .tt { position: fixed; bottom: 20px; right: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 18px; color: var(--text); font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); display: none; z-index: 2000; max-width: 340px; animation: slideUp .3s; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .tt.ok { border-left: 4px solid var(--green); }
+    .tt.err { border-left: 4px solid var(--red); }
+
+    /* LOADING */
+    .shim { background: var(--bg3); border-radius: 6px; height: 40px; margin-bottom: 6px; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.8; } }
+
+    @media (max-width: 600px) {
+      .nav { padding: 0 12px; height: auto; min-height: 56px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .nav .acts { flex-wrap: wrap; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat .v { font-size: 20px; }
+      .container { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-box">
+    <h1>Fee Manager Pro</h1>
+    <div class="sub">Teacher Dashboard</div>
+    <input type="password" id="pwdInp" placeholder="Enter password" autocomplete="off">
+    <button id="loginBtn" type="button">Sign In</button>
+    <div class="login-err" id="loginErr">Incorrect password</div>
+  </div>
+</div>
+
+<div id="app">
+  <nav class="nav">
+    <div class="brand">
+      <div class="icon">F</div>
+      <h2>Fee Manager</h2>
+    </div>
+    <div class="acts">
+      <button class="act" data-p="dash" type="button">Dashboard</button>
+      <button data-p="add" type="button">+ Add</button>
+      <button data-p="pays" type="button">Payments</button>
+      <button data-p="set" type="button">Settings</button>
+      <button class="lout" id="logoutBtn" type="button">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page act" id="p-dash">
+      <div class="hdr">
+        <h3>Dashboard</h3>
+        <button class="btn btn-o btn-sm" id="refreshDash" type="button">Refresh</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="sbar">
+        <input type="text" id="liveSearch" placeholder="Type 3+ chars to search instantly...">
+      </div>
+      <div id="liveResults"></div>
+      <div id="pendingSection"></div>
+      <div class="fg">
+        <div class="fc">
+          <div class="fh" id="class11Header"><h4>Class 11</h4><span class="badge" id="c11c">0</span></div>
+          <div class="fb" id="b11"></div>
+        </div>
+        <div class="fc">
+          <div class="fh" id="class12Header"><h4>Class 12</h4><span class="badge" id="c12c">0</span></div>
+          <div class="fb" id="b12"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="p-class">
+      <div class="hdr">
+        <button class="btn btn-o btn-sm" id="backToDash" type="button">Back</button>
+        <h3 id="classTitle">Class 11</h3>
+        <button class="btn btn-p btn-sm" id="addFromClass" type="button">+ Add</button>
+      </div>
+      <div class="sbar" style="max-width:100%">
+        <input type="text" id="classFilter" placeholder="Filter...">
+      </div>
+      <div id="classList"></div>
+    </div>
+
+    <div class="page" id="p-add">
+      <div class="hdr">
+        <button class="btn btn-o btn-sm" id="backFromAdd" type="button">Back</button>
+        <h3>Add Student</h3>
+        <div></div>
+      </div>
+      <div class="fc2">
+        <div class="fg"><label>Full Name</label><input type="text" id="aName" placeholder="Rahul Sharma"></div>
+        <div class="fg"><label>Class</label><select id="aCls"><option value="11">Class 11</option><option value="12">Class 12</option></select></div>
+        <div class="fg"><label>Email</label><input type="email" id="aMail" placeholder="rahul@example.com"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="aPhone" placeholder="9876543210"></div>
+        <button class="btn btn-g" id="addStuBtn" style="width:100%;padding:11px" type="button">Add Student</button>
+        <div class="fmsg" id="aMsg"></div>
+      </div>
+    </div>
+
+    <div class="page" id="p-pays">
+      <div class="hdr">
+        <button class="btn btn-o btn-sm" id="backFromPays" type="button">Back</button>
+        <h3>Payment History</h3>
+        <button class="btn btn-o btn-sm" id="refreshPays" type="button">Refresh</button>
+      </div>
+      <div class="tw">
+        <table class="dt">
+          <thead><tr><th>Name</th><th>Class</th><th>Month</th><th>Amount</th><th>Method</th><th>Email</th><th>Time</th></tr></thead>
+          <tbody id="ptb"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="page" id="p-set">
+      <div class="hdr">
+        <button class="btn btn-o btn-sm" id="backFromSet" type="button">Back</button>
+        <h3>Settings</h3>
+        <div></div>
+      </div>
+      <div class="fc2" style="max-width:440px">
+        <h4 style="color:var(--blue-t);font-size:15px;margin-bottom:14px">Change Password</h4>
+        <div class="fg"><label>Current Password</label><input type="password" id="oldP"></div>
+        <div class="fg"><label>New Password (min 4 chars)</label><input type="password" id="newP"></div>
+        <div class="fg"><label>Confirm New Password</label><input type="password" id="conP"></div>
+        <button class="btn btn-p" id="chgPwdBtn" style="width:100%;padding:11px" type="button">Update Password</button>
+        <div class="fmsg" id="pMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="mo" id="payModal">
+  <div class="modal">
+    <button class="mc" id="closePayModal" type="button">&times;</button>
+    <h3>Receive Payment</h3>
+    <div class="mf"><label>Student</label><div class="mv" id="pmName">--</div></div>
+    <div class="mf"><label>Class</label><div class="mv" id="pmCls">--</div></div>
+    <div class="mf"><label>Email</label><div class="mv" id="pmMail">--</div></div>
+    <div class="mf">
+      <label>Select Months (multiselect — only unpaid from last 4 months shown)</label>
+      <div class="month-list" id="pmMonths"><div style="color:var(--text3);font-size:13px;">Loading months...</div></div>
+      <div style="color:var(--text3);font-size:11px;margin-top:4px;">Selected: <span id="pmSelectedCount">0</span> month(s)</div>
+    </div>
+    <div class="mf">
+      <label>Amount per Month (Rs.)</label>
+      <input type="number" id="pmAmt" placeholder="e.g. 1500" min="1" step="1">
+    </div>
+    <div class="mf">
+      <label>Total Amount: Rs.<span id="pmTotalDisplay">0</span></label>
+    </div>
+    <div class="mf">
+      <label>Payment Method</label>
+      <div class="mg">
+        <div class="mo2" data-m="Cash" id="cashBtn" type="button">Cash</div>
+        <div class="mo2" data-m="UPI" id="upiBtn" type="button">UPI</div>
+      </div>
+    </div>
+    <button class="ms" id="pmBtn" type="button">Record & Send Email</button>
+    <div class="mmsg" id="pmMsg"></div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="mo" id="viewModal">
+  <div class="modal" style="width:520px;">
+    <button class="mc" id="closeViewModal" type="button">&times;</button>
+    <h3>Payment History</h3>
+    <div class="mf"><label>Student</label><div class="mv" id="vmName">--</div></div>
+    <div class="mf"><label>Class</label><div class="mv" id="vmCls">--</div></div>
+    <div id="vmContent">
+      <div style="text-align:center;padding:20px;color:var(--text3);">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<div class="tt" id="toast"></div>
+<script>
+// ================================================================
+// STATE
+// ================================================================
+var allStudentsCache = [];
+var dashData = null;
+var payStudent = null;
+var selMethod = null;
+var paying = false;
+var classViewData = [];
+var currentClassView = '11';
+
+// ================================================================
+// UTILITIES
+// ================================================================
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function toast(msg, type) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'tt ' + (type || '');
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(function() { el.style.display = 'none'; }, 3000);
+}
+
+// ================================================================
+// LOGIN
+// ================================================================
+function doLogin() {
+  var pwd = document.getElementById('pwdInp').value;
+  var btn = document.getElementById('loginBtn');
+  var err = document.getElementById('loginErr');
+
+  if (!pwd) {
+    err.textContent = 'Please enter a password';
+    err.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Checking...';
+  err.style.display = 'none';
+
+  google.script.run
+    .withSuccessHandler(function(ok) {
+      if (ok === true) {
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        loadDash();
+      } else {
+        err.textContent = 'Incorrect password. Try again.';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    })
+    .withFailureHandler(function(e) {
+      err.textContent = 'Error: ' + (e.message || e);
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+    })
+    .verifyPassword(pwd);
+}
+
+function logout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('pwdInp').value = '';
+  document.getElementById('loginErr').style.display = 'none';
+  document.getElementById('loginBtn').disabled = false;
+  document.getElementById('loginBtn').textContent = 'Sign In';
+}
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+function showPage(p, refreshDash) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('act');
+  var target = document.getElementById('p-' + p);
+  if (target) target.classList.add('act');
+
+  var navBtns = document.querySelectorAll('.nav .acts button[data-p]');
+  for (var i = 0; i < navBtns.length; i++) navBtns[i].classList.remove('act');
+  var activeNav = document.querySelector('.nav .acts button[data-p="' + p + '"]');
+  if (activeNav) activeNav.classList.add('act');
+
+  if (p === 'pays') loadPayTable();
+  if (p === 'dash' && refreshDash) loadDash();
+}
+
+// ================================================================
+// DASHBOARD
+// ================================================================
+function loadDash() {
+  document.getElementById('stats').innerHTML =
+    '<div class="stat"><div class="l">Loading...</div><div class="v">--</div></div>'.repeat(4);
+  document.getElementById('pendingSection').innerHTML = '';
+  document.getElementById('b11').innerHTML = '<div class="shim"></div><div class="shim"></div>';
+  document.getElementById('b12').innerHTML = '<div class="shim"></div><div class="shim"></div>';
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+      dashData = data;
+      buildStats(data.stats);
+      buildFolders(data.class11, data.class12);
+      buildPendingSection(data.pendingStudents, data.monthOptions);
+      buildSearchCache(data);
+    })
+    .withFailureHandler(function(e) {
+      toast('Error loading data: ' + e.message, 'err');
+      document.getElementById('stats').innerHTML = '<div style="color:var(--red-t);padding:20px;">Failed to load: ' + esc(e.message) + '</div>';
+    })
+    .getDashboardData();
+}
+
+function buildStats(s) {
+  document.getElementById('stats').innerHTML =
+    '<div class="stat"><div class="l">Today\'s Collection</div><div class="v g">Rs.' + (s.todayCollection || 0).toFixed(0) + '</div></div>' +
+    '<div class="stat"><div class="l">' + esc(s.currentMonth || '') + '</div><div class="v g">Rs.' + (s.currentMonthCollection || 0).toFixed(0) + '</div><div class="sub">' + (s.currentMonthPaid || 0) + ' students paid</div></div>' +
+    '<div class="stat"><div class="l">Total Students</div><div class="v">' + (s.totalStudents || 0) + '</div></div>' +
+    '<div class="stat"><div class="l">Pending (past months)</div><div class="v">' + (s.pendingCount || 0) + '</div></div>';
+}
+
+function buildFolders(c11, c12) {
+  document.getElementById('c11c').textContent = c11.length;
+  document.getElementById('c12c').textContent = c12.length;
+  var html11 = '';
+  for (var i = 0; i < c11.length; i++) html11 += studentItemHTML(c11[i], '11');
+  document.getElementById('b11').innerHTML = html11 || '<div class="empty">No students yet. Add one!</div>';
+  var html12 = '';
+  for (var i = 0; i < c12.length; i++) html12 += studentItemHTML(c12[i], '12');
+  document.getElementById('b12').innerHTML = html12 || '<div class="empty">No students yet. Add one!</div>';
+}
+
+function studentItemHTML(s, cls) {
+  var name = esc(s.name);
+  var email = esc(s.email);
+  var nameEsc = s.name.replace(/'/g, "\\'");
+  var emailEsc = s.email.replace(/'/g, "\\'");
+  return '<div class="si">' +
+    '<div class="info"><div class="n">' + name + '</div><div class="d">' + email + '</div></div>' +
+    '<div class="acts">' +
+    '<button class="btn btn-v btn-sm" onclick="openViewModal(\'' + nameEsc + '\',\'' + cls + '\',\'' + emailEsc + '\')">View</button>' +
+    '<button class="btn btn-g btn-sm" onclick="openPayModal(\'' + nameEsc + '\',\'' + cls + '\',\'' + emailEsc + '\')">Pay</button>' +
+    '<button class="btn btn-r btn-sm" onclick="delStudent(\'' + nameEsc + '\',\'' + cls + '\')">Del</button>' +
+    '</div></div>';
+}
+
+// ================================================================
+// PENDING SECTION
+// ================================================================
+function buildPendingSection(pending, monthOptions) {
+  var el = document.getElementById('pendingSection');
+  if (!pending || pending.length === 0) { el.innerHTML = ''; return; }
+  var html = '<div class="ps"><h4>Students with Unpaid Past Months</h4>' +
+    '<div style="color:var(--text3);font-size:11px;margin-bottom:10px;">Current month excluded from pending count</div>';
+  var limit = Math.min(pending.length, 8);
+  for (var i = 0; i < limit; i++) {
+    var s = pending[i];
+    var n = esc(s.name);
+    var ne = s.name.replace(/'/g, "\\'");
+    var ee = s.email.replace(/'/g, "\\'");
+    var unpaidStr = (s.unpaidMonths && s.unpaidMonths.length > 0) ? s.unpaidMonths.join(', ') : '';
+    html += '<div class="pi">' +
+      '<div><div class="pn">' + n + '</div><div class="pm">Unpaid: ' + esc(unpaidStr) + '</div></div>' +
+      '<button class="btn btn-g btn-sm" onclick="openPayModal(\'' + ne + '\',\'' + s.class + '\',\'' + ee + '\')">Pay Now</button></div>';
+  }
+  if (pending.length > 8) html += '<div class="more">+' + (pending.length - 8) + ' more pending</div>';
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ================================================================
+// LIVE SEARCH
+// ================================================================
+function buildSearchCache(data) {
+  allStudentsCache = [];
+  if (data.class11) { for (var i = 0; i < data.class11.length; i++) { allStudentsCache.push({name: data.class11[i].name, email: data.class11[i].email, class: '11'}); } }
+  if (data.class12) { for (var i = 0; i < data.class12.length; i++) { allStudentsCache.push({name: data.class12[i].name, email: data.class12[i].email, class: '12'}); } }
+}
+
+function onLiveSearch() {
+  var q = document.getElementById('liveSearch').value.trim();
+  var el = document.getElementById('liveResults');
+  if (q.length < 3) { el.innerHTML = ''; return; }
+  var ql = q.toLowerCase();
+  var results = [];
+  for (var i = 0; i < allStudentsCache.length; i++) {
+    if (allStudentsCache[i].name.toLowerCase().indexOf(ql) !== -1) {
+      results.push(allStudentsCache[i]);
+      if (results.length >= 5) break;
+    }
+  }
+  if (results.length === 0) { el.innerHTML = '<div style="color:var(--text3); padding:6px 0; font-size:13px;">No matches found</div>'; return; }
+  var html = '';
+  for (var i = 0; i < results.length; i++) {
+    var s = results[i];
+    var n = esc(s.name);
+    var ne = s.name.replace(/'/g, "\\'");
+    var ee = s.email.replace(/'/g, "\\'");
+    html += '<div class="si" style="padding:8px 12px; background:var(--bg2); border:1px solid var(--border); border-radius:6px; margin-bottom:4px; cursor:pointer" onclick="openPayModal(\'' + ne + '\',\'' + s.class + '\',\'' + ee + '\')">' +
+      '<div class="info"><div class="n">' + n + '</div><div class="d">Class ' + s.class + ' | ' + esc(s.email) + '</div></div>' +
+      '<button class="btn btn-v btn-sm" onclick="event.stopPropagation(); openViewModal(\'' + ne + '\',\'' + s.class + '\',\'' + ee + '\')">View</button>' +
+      '<button class="btn btn-g btn-sm" onclick="event.stopPropagation(); openPayModal(\'' + ne + '\',\'' + s.class + '\',\'' + ee + '\')">Pay</button></div>';
+  }
+  el.innerHTML = html;
+}
+
+// ================================================================
+// CLASS VIEW
+// ================================================================
+function openClass(cls) {
+  currentClassView = cls;
+  var data = [];
+  if (dashData) data = cls === '11' ? dashData.class11 : dashData.class12;
+  classViewData = data.slice();
+  document.getElementById('classTitle').textContent = 'Class ' + cls + ' (' + data.length + ' students)';
+  document.getElementById('classFilter').value = '';
+  showPage('class');
+  renderClassView(data);
+}
+
+function renderClassView(data) {
+  var el = document.getElementById('classList');
+  if (!data || data.length === 0) { el.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text3);">No students in this class</div>'; return; }
+  var html = '';
+  for (var i = 0; i < data.length; i++) html += studentItemHTML(data[i], currentClassView);
+  el.innerHTML = html;
+}
+
+function filterClass() {
+  var q = document.getElementById('classFilter').value.trim().toLowerCase();
+  if (!q) { renderClassView(classViewData); return; }
+  var filtered = [];
+  for (var i = 0; i < classViewData.length; i++) {
+    if (classViewData[i].name.toLowerCase().indexOf(q) !== -1) filtered.push(classViewData[i]);
+  }
+  renderClassView(filtered);
+}
+
+// ================================================================
+// ADD STUDENT
+// ================================================================
+function addStudent() {
+  var name = document.getElementById('aName').value.trim();
+  var cls = document.getElementById('aCls').value;
+  var mail = document.getElementById('aMail').value.trim();
+  var phone = document.getElementById('aPhone').value.trim();
+  var msg = document.getElementById('aMsg');
+  msg.className = 'fmsg';
+  if (!name) { msg.className = 'fmsg err'; msg.textContent = 'Name is required'; return; }
+  if (!mail) { msg.className = 'fmsg err'; msg.textContent = 'Email is required'; return; }
+  if (mail.indexOf('@') === -1) { msg.className = 'fmsg err'; msg.textContent = 'Invalid email address'; return; }
+  if (!phone) { msg.className = 'fmsg err'; msg.textContent = 'Phone is required'; return; }
+  msg.className = 'fmsg load'; msg.textContent = 'Adding...';
+  google.script.run
+    .withSuccessHandler(function(r) {
+      msg.className = 'fmsg ok'; msg.textContent = r || 'Student added!';
+      document.getElementById('aName').value = '';
+      document.getElementById('aMail').value = '';
+      document.getElementById('aPhone').value = '';
+      toast('Student added successfully', 'ok');
+      setTimeout(function() { msg.className = 'fmsg'; }, 2000);
+      loadDash();
+    })
+    .withFailureHandler(function(e) { msg.className = 'fmsg err'; msg.textContent = e.message; })
+    .addStudent(name, cls, mail, phone);
+}
+
+// ================================================================
+// DELETE STUDENT
+// ================================================================
+function delStudent(name, cls) {
+  if (!confirm('Delete "' + name + '" from Class ' + cls + '? This cannot be undone.')) return;
+  google.script.run
+    .withSuccessHandler(function() {
+      toast('Student deleted', 'ok');
+      loadDash();
+      if (document.getElementById('p-class').classList.contains('act')) openClass(currentClassView);
+    })
+    .withFailureHandler(function(e) { toast('Error: ' + e.message, 'err'); })
+    .deleteStudent(name, cls);
+}
+
+// ================================================================
+// VIEW MODAL
+// ================================================================
+function openViewModal(name, cls, email) {
+  document.getElementById('vmName').textContent = name;
+  document.getElementById('vmCls').textContent = 'Class ' + cls;
+  document.getElementById('vmContent').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);">Loading payment history...</div>';
+  document.getElementById('viewModal').classList.add('s');
+  google.script.run
+    .withSuccessHandler(function(history) {
+      var el = document.getElementById('vmContent');
+      if (!history || history.length === 0) { el.innerHTML = '<div class="view-empty">No payments recorded for this student yet.</div>'; return; }
+      var totalPaid = 0;
+      var html = '<table class="view-table"><thead><tr><th>#</th><th>Month</th><th>Amount</th><th>Method</th><th>Date & Time</th></tr></thead><tbody>';
+      for (var i = 0; i < history.length; i++) {
+        var h = history[i];
+        var idx = i + 1;
+        var tagClass = h.method === 'Cash' ? 'tag-c' : 'tag-u';
+        totalPaid += Number(h.amount) || 0;
+        html += '<tr><td>' + idx + '</td><td>' + esc(h.month) + '</td><td>Rs.' + (Number(h.amount) || 0).toFixed(0) + '</td><td><span class="tag ' + tagClass + '">' + esc(h.method) + '</span></td><td>' + esc(h.timestamp) + '</td></tr>';
+      }
+      html += '</tbody></table>';
+      html += '<div style="margin-top:12px;padding:10px;background:var(--bg);border-radius:6px;text-align:center;">' +
+        '<span style="color:var(--text2);font-size:12px;">Total Paid: </span>' +
+        '<span style="color:var(--green-t);font-size:18px;font-weight:700;">Rs.' + totalPaid.toFixed(0) + '</span>' +
+        '<span style="color:var(--text3);font-size:12px;margin-left:8px;">(' + history.length + ' payment' + (history.length !== 1 ? 's' : '') + ')</span></div>';
+      el.innerHTML = html;
+    })
+    .withFailureHandler(function(e) { document.getElementById('vmContent').innerHTML = '<div class="view-empty" style="color:var(--red-t);">Error: ' + esc(e.message) + '</div>'; })
+    .getStudentPaymentHistory(name);
+}
+
+function closeViewModal() { document.getElementById('viewModal').classList.remove('s'); }
+
+// ================================================================
+// PAYMENT MODAL — SINGLE SERVER CALL FOR ALL MONTHS
+// ================================================================
+function openPayModal(name, cls, email) {
+  payStudent = { name: name, cls: cls, email: email };
+  document.getElementById('pmName').textContent = name;
+  document.getElementById('pmCls').textContent = 'Class ' + cls;
+  document.getElementById('pmMail').textContent = email;
+  document.getElementById('pmAmt').value = '';
+  document.getElementById('pmMsg').className = 'mmsg';
+  document.getElementById('pmMsg').textContent = '';
+  document.getElementById('pmBtn').disabled = false;
+  document.getElementById('pmBtn').textContent = 'Record & Send Email';
+  selMethod = null;
+  paying = false;
+  document.querySelectorAll('.mo2').forEach(function(c) { c.classList.remove('sel'); });
+  document.getElementById('pmSelectedCount').textContent = '0';
+  document.getElementById('pmTotalDisplay').textContent = '0';
+  document.getElementById('pmMonths').innerHTML = '<div style="color:var(--text3);font-size:13px;">Loading months...</div>';
+  document.getElementById('payModal').classList.add('s');
+
+  // FRESH server call every time modal is opened
+  google.script.run
+    .withSuccessHandler(function(months) {
+      renderUnpaidMonths(months);
+    })
+    .withFailureHandler(function(e) {
+      document.getElementById('pmMonths').innerHTML = '<div style="color:var(--red-t);font-size:13px;">Error: ' + esc(e.message) + '</div>';
+    })
+    .getUnpaidMonthsForStudent(name);
+}
+
+function renderUnpaidMonths(months) {
+  var el = document.getElementById('pmMonths');
+  var currentMonth = new Date().toLocaleString('default', {month:'long', year:'numeric'});
+  
+  if (!months || months.length === 0) {
+    el.innerHTML = '<div style="color:var(--green-t);font-size:13px;padding:12px;text-align:center;">All months in the last 4 months are paid. No unpaid months.</div>';
+    return;
+  }
+  
+  var html = '';
+  for (var i = 0; i < months.length; i++) {
+    var isCur = months[i] === currentMonth;
+    var mEsc = esc(months[i]);
+    html += '<label class="month-cb">' +
+      '<input type="checkbox" class="pmMonthCb" value="' + mEsc + '" onchange="updatePayTotal()">' +
+      '<span class="ml">' + mEsc +
+        (isCur ? ' <span class="cur-tag">(current month — post-pay ok)</span>' : ' <span class="past-tag">(past — unpaid)</span>') +
+      '</span></label>';
+  }
+  el.innerHTML = html;
+  updatePayTotal();
+}
+
+function updatePayTotal() {
+  var cbs = document.querySelectorAll('.pmMonthCb:checked');
+  var count = cbs.length;
+  document.getElementById('pmSelectedCount').textContent = count;
+  var amtPerMonth = parseFloat(document.getElementById('pmAmt').value) || 0;
+  document.getElementById('pmTotalDisplay').textContent = (count * amtPerMonth).toFixed(0);
+}
+
+function closePayModal() {
+  if (paying) { toast('Please wait, payment in progress...', 'err'); return; }
+  document.getElementById('payModal').classList.remove('s');
+}
+
+function closePayModalForce() {
+  paying = false;
+  document.getElementById('payModal').classList.remove('s');
+}
+
+function doPay() {
+  if (paying) return;
+
+  var cbs = document.querySelectorAll('.pmMonthCb:checked');
+  var msg = document.getElementById('pmMsg');
+
+  msg.className = 'mmsg';
+  if (cbs.length === 0) { msg.className = 'mmsg err'; msg.textContent = 'Please select at least one month'; return; }
+
+  var selectedMonths = [];
+  for (var i = 0; i < cbs.length; i++) selectedMonths.push(cbs[i].value);
+
+  var amt = document.getElementById('pmAmt').value.trim();
+  if (!amt || isNaN(amt) || Number(amt) <= 0) { msg.className = 'mmsg err'; msg.textContent = 'Please enter a valid amount per month'; return; }
+  if (!selMethod) { msg.className = 'mmsg err'; msg.textContent = 'Please select Cash or UPI'; return; }
+
+  var totalAmt = Number(amt) * selectedMonths.length;
+
+  if (!confirm('Record payment of Rs.' + totalAmt.toFixed(0) + ' for:\n' + selectedMonths.join('\n') + '\nvia ' + selMethod + '?')) return;
+
+  paying = true;
+  document.getElementById('pmBtn').disabled = true;
+  msg.className = 'mmsg load';
+  msg.textContent = 'Recording payment(s)...';
+
+  // SINGLE server call for ALL months
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res.duplicate) {
+        // All months were already paid — just update UI
+        msg.className = 'mmsg ok';
+        msg.textContent = res.message;
+        toast(res.message, 'ok');
+        // Update the unpaid months list to reflect current state
+        if (res.unpaid) {
+          renderUnpaidMonths(res.unpaid);
+        }
+        paying = false;
+        document.getElementById('pmBtn').disabled = false;
+        document.getElementById('pmBtn').textContent = 'Record & Send Email';
+        loadDash();
+        return;
+      }
+
+      // Payment(s) recorded successfully
+      msg.className = 'mmsg ok';
+      msg.textContent = res.message || 'Payment recorded!';
+      toast(res.message || 'Payment recorded!', 'ok');
+      
+      // Update the unpaid months list IMMEDIATELY from the server response
+      if (res.unpaid) {
+        renderUnpaidMonths(res.unpaid);
+      }
+
+      // Reset state for next payment
+      paying = false;
+      document.getElementById('pmBtn').disabled = false;
+      document.getElementById('pmBtn').textContent = 'Record & Send Email';
+      selMethod = null;
+      document.querySelectorAll('.mo2').forEach(function(c) { c.classList.remove('sel'); });
+      
+      // Refresh dashboard data
+      loadDash();
+    })
+    .withFailureHandler(function(e) {
+      msg.className = 'mmsg err';
+      msg.textContent = 'Error: ' + (e.message || e);
+      paying = false;
+      document.getElementById('pmBtn').disabled = false;
+      document.getElementById('pmBtn').textContent = 'Retry';
+      toast('Payment failed: ' + (e.message || e), 'err');
+    })
+    .recordPayments(payStudent.name, payStudent.cls, selectedMonths, Number(amt), selMethod, payStudent.email);
+}
+
+// Overlay click close
+document.getElementById('payModal').addEventListener('click', function(e) {
+  if (e.target === this) closePayModal();
+});
+document.getElementById('viewModal').addEventListener('click', function(e) {
+  if (e.target === this) closeViewModal();
+});
+
+// ================================================================
+// PAYMENTS TABLE
+// ================================================================
+function loadPayTable() {
+  var tb = document.getElementById('ptb');
+  tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3);">Loading...</td></tr>';
+  google.script.run
+    .withSuccessHandler(function(pays) {
+      if (!pays || pays.length === 0) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3);">No payments recorded yet</td></tr>'; return; }
+      var html = '';
+      for (var i = 0; i < pays.length; i++) {
+        var p = pays[i];
+        var tagClass = p.method === 'Cash' ? 'tag-c' : 'tag-u';
+        html += '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.cls) + '</td><td>' + esc(p.month) + '</td><td>Rs.' + (p.amount || 0).toFixed(0) + '</td><td><span class="tag ' + tagClass + '">' + esc(p.method) + '</span></td><td>' + esc(p.email) + '</td><td>' + esc(p.timestamp) + '</td></tr>';
+      }
+      tb.innerHTML = html;
+    })
+    .withFailureHandler(function(e) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--red-t);">Error: ' + esc(e.message) + '</td></tr>'; })
+    .getAllPayments();
+}
+
+// ================================================================
+// SETTINGS
+// ================================================================
+function doChangePwd() {
+  var old = document.getElementById('oldP').value;
+  var nw = document.getElementById('newP').value;
+  var con = document.getElementById('conP').value;
+  var msg = document.getElementById('pMsg');
+  msg.className = 'fmsg';
+  if (!old) { msg.className = 'fmsg err'; msg.textContent = 'Enter current password'; return; }
+  if (!nw || nw.length < 4) { msg.className = 'fmsg err'; msg.textContent = 'New password must be at least 4 characters'; return; }
+  if (nw !== con) { msg.className = 'fmsg err'; msg.textContent = 'Passwords do not match'; return; }
+  msg.className = 'fmsg load'; msg.textContent = 'Updating...';
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (r.indexOf('success') !== -1 || r.indexOf('updated') !== -1) {
+        msg.className = 'fmsg ok'; msg.textContent = r;
+        document.getElementById('oldP').value = ''; document.getElementById('newP').value = ''; document.getElementById('conP').value = '';
+        toast('Password updated successfully', 'ok');
+      } else { msg.className = 'fmsg err'; msg.textContent = r; }
+    })
+    .withFailureHandler(function(e) { msg.className = 'fmsg err'; msg.textContent = e.message; })
+    .changePassword(old, nw);
+}
+
+// ================================================================
+// EVENT LISTENERS
+// ================================================================
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+  document.getElementById('pwdInp').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('logoutBtn').addEventListener('click', logout);
+  
+  var navBtns = document.querySelectorAll('.nav .acts button[data-p]');
+  for (var i = 0; i < navBtns.length; i++) {
+    navBtns[i].addEventListener('click', function() { showPage(this.getAttribute('data-p')); });
+  }
+  
+  document.getElementById('refreshDash').addEventListener('click', loadDash);
+  document.getElementById('liveSearch').addEventListener('input', onLiveSearch);
+  document.getElementById('class11Header').addEventListener('click', function() { openClass('11'); });
+  document.getElementById('class12Header').addEventListener('click', function() { openClass('12'); });
+  document.getElementById('backToDash').addEventListener('click', function() { showPage('dash'); loadDash(); });
+  document.getElementById('addFromClass').addEventListener('click', function() { showPage('add'); });
+  document.getElementById('classFilter').addEventListener('input', filterClass);
+  document.getElementById('backFromAdd').addEventListener('click', function() { showPage('dash'); });
+  document.getElementById('addStuBtn').addEventListener('click', addStudent);
+  document.getElementById('backFromPays').addEventListener('click', function() { showPage('dash'); loadDash(); });
+  document.getElementById('refreshPays').addEventListener('click', loadPayTable);
+  document.getElementById('backFromSet').addEventListener('click', function() { showPage('dash'); });
+  document.getElementById('chgPwdBtn').addEventListener('click', doChangePwd);
+  document.getElementById('closePayModal').addEventListener('click', closePayModal);
+  document.getElementById('cashBtn').addEventListener('click', function() { selMethod = 'Cash'; document.querySelectorAll('.mo2').forEach(function(c) { c.classList.remove('sel'); }); this.classList.add('sel'); });
+  document.getElementById('upiBtn').addEventListener('click', function() { selMethod = 'UPI'; document.querySelectorAll('.mo2').forEach(function(c) { c.classList.remove('sel'); }); this.classList.add('sel'); });
+  document.getElementById('pmBtn').addEventListener('click', doPay);
+  document.getElementById('pmAmt').addEventListener('input', updatePayTotal);
+  document.getElementById('closeViewModal').addEventListener('click', closeViewModal);
+  
+  console.log('Fee Manager Pro v5.0 loaded');
+});
+</script>
